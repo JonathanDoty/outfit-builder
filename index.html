@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Outfit Builder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .upload-section {
+      margin-bottom: 20px;
+    }
+
+    select, button, input {
+      padding: 8px;
+      margin: 5px;
+    }
+
+    .outfit {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .slot {
+      background: #1f1f1f;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .slot img {
+      width: 100%;
+      height: 250px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 8px;
+    }
+
+    .controls {
+      margin-top: 10px;
+    }
+
+    .controls button {
+      width: 45%;
+    }
+
+    .random {
+      margin-top: 25px;
+      font-size: 16px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>👕 My Outfit Builder</h1>
+
+<div class="upload-section">
+  <input type="file" id="imageUpload" />
+  <select id="category">
+    <option value="tops">Top</option>
+    <option value="bottoms">Bottom</option>
+    <option value="shoes">Shoes</option>
+  </select>
+  <button onclick="uploadImage()">Upload</button>
+</div>
+
+<div class="outfit">
+  <div class="slot">
+    <h3>Top</h3>
+    <img id="topImg" />
+    <div class="controls">
+      <button onclick="prevItem('tops')">⬅</button>
+      <button onclick="nextItem('tops')">➡</button>
+    </div>
+  </div>
+
+  <div class="slot">
+    <h3>Bottom</h3>
+    <img id="bottomImg" />
+    <div class="controls">
+      <button onclick="prevItem('bottoms')">⬅</button>
+      <button onclick="nextItem('bottoms')">➡</button>
+    </div>
+  </div>
+
+  <div class="slot">
+    <h3>Shoes</h3>
+    <img id="shoesImg" />
+    <div class="controls">
+      <button onclick="prevItem('shoes')">⬅</button>
+      <button onclick="nextItem('shoes')">➡</button>
+    </div>
+  </div>
+</div>
+
+<button class="random" onclick="randomOutfit()">🎲 Random Outfit</button>
+
+<script>
+  const closet = {
+    tops: JSON.parse(localStorage.getItem("tops")) || [],
+    bottoms: JSON.parse(localStorage.getItem("bottoms")) || [],
+    shoes: JSON.parse(localStorage.getItem("shoes")) || []
+  };
+
+  const index = { tops: 0, bottoms: 0, shoes: 0 };
+
+  function uploadImage() {
+    const file = document.getElementById("imageUpload").files[0];
+    const category = document.getElementById("category").value;
+    if (!file) return alert("Select an image");
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      closet[category].push(reader.result);
+      localStorage.setItem(category, JSON.stringify(closet[category]));
+      updateImages();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateImages() {
+    document.getElementById("topImg").src =
+      closet.tops[index.tops] || "";
+    document.getElementById("bottomImg").src =
+      closet.bottoms[index.bottoms] || "";
+    document.getElementById("shoesImg").src =
+      closet.shoes[index.shoes] || "";
+  }
+
+  function nextItem(type) {
+    if (!closet[type].length) return;
+    index[type] = (index[type] + 1) % closet[type].length;
+    updateImages();
+  }
+
+  function prevItem(type) {
+    if (!closet[type].length) return;
+    index[type] =
+      (index[type] - 1 + closet[type].length) % closet[type].length;
+    updateImages();
+  }
+
+  function randomOutfit() {
+    if (closet.tops.length)
+      index.tops = Math.floor(Math.random() * closet.tops.length);
+    if (closet.bottoms.length)
+      index.bottoms = Math.floor(Math.random() * closet.bottoms.length);
+    if (closet.shoes.length)
+      index.shoes = Math.floor(Math.random() * closet.shoes.length);
+    updateImages();
+  }
+
+  updateImages();
+</script>
+
+</body>
+</html>
